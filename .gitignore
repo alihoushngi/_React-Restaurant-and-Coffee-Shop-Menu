@@ -30,3 +30,6 @@ dist-ssr
 /docs/
 agent.md
 AGENTS.md
+
+# Generated code analysis
+graphify-out/

@@ -61,7 +61,9 @@ const FoodGrid = ({
     );
   }
 
-  const sharedImage = displayType === "FirstItemImage" ? foods[0] : null;
+  const sharedImage = displayType === "FirstItemImage"
+    ? foods.find((food) => food.hasRealImage) ?? foods[0]
+    : null;
   const stackGapClass =
     displayType === "FirstItemImage"
       ? "gap-2"
@@ -128,7 +130,7 @@ export default function CategoryMenuSection({
   );
   const contractedDisplayType = getContractedDisplayType(category.Id);
   const parentDisplayType = resolveCategoryDisplayType(
-    category.DisplayType,
+    category.Id === 20 ? "FirstItemImage" : category.DisplayType,
     contractedDisplayType,
   );
   const activeTabCategory = (activeSubcategory ?? subcategories[0])?.category;
@@ -138,7 +140,7 @@ export default function CategoryMenuSection({
   const scopeDisplayType = resolveCategoryDisplayType(
     useSubcategoryTabs
       ? activeTabCategory?.DisplayType
-      : category.DisplayType,
+      : category.Id === 20 ? "FirstItemImage" : category.DisplayType,
     useSubcategoryTabs
       ? (tabContractedDisplayType ?? parentDisplayType)
       : contractedDisplayType,

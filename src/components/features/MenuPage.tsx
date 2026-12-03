@@ -23,6 +23,7 @@ import {
   filterFoodsByDietary,
   createCategoryLookup,
   mapMenuItemToFood,
+  getVisibleMenuItems,
   resolveCategoryTitle,
   getOrderSelection,
   isFoodAvailable,
@@ -81,7 +82,7 @@ const MenuPage = ({ menuMode, categories, items }: MenuPageProps) => {
     [categories, categoriesById, items, menuMode, dietaryFilter],
   );
   const searchableFoods = useMemo(
-    () => items.map((item) =>
+    () => getVisibleMenuItems(items).map((item) =>
       mapMenuItemToFood(item, {
         menuMode,
         categoryTitle: resolveCategoryTitle(categoriesById, item.CategoryId),
@@ -130,6 +131,21 @@ const MenuPage = ({ menuMode, categories, items }: MenuPageProps) => {
   useEffect(() => {
     saveLastMenuMode(menuMode);
   }, [menuMode]);
+
+  useEffect(() => {
+    if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+    let cancelled = false;
+    void navigator.serviceWorker.ready.then((registration) => {
+      if (cancelled) return;
+      registration.active?.postMessage({
+        type: "rayo-menu-images",
+        menuMode,
+        images: items.filter((item) => item.IsHide !== true && item.HasPic === true)
+          .map((item) => ({ id: item.Id, src: item.ImageUrl })),
+      });
+    }).catch((error) => console.warn("Menu image cache sync unavailable", error));
+    return () => { cancelled = true; };
+  }, [items, menuMode]);
 
   useEffect(() => {
     const header = stickyHeaderRef.current;

@@ -44,6 +44,15 @@ export interface MenuItem {
 
   SmallPrice: number | null;
 
+  IsHide?: boolean | null;
+  Variants?: {
+    Id: number;
+    Title: string;
+    Price: number;
+    Enable?: boolean | null;
+    IsHide?: boolean | null;
+  }[] | null;
+
   Enable: boolean;
 
   HasPic: boolean;

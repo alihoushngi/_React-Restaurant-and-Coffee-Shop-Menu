@@ -1,6 +1,6 @@
 # Rayo Cafe Menu
 
-Persian RTL cafe and restaurant menu built with React 19, TypeScript, Vite 8, and Tailwind CSS 4. Current version: **3.3.4**.
+Persian RTL cafe and restaurant menu built with React 19, TypeScript, Vite 8, and Tailwind CSS 4. Current version: **3.3.5**.
 
 ## Getting started
 
@@ -53,6 +53,9 @@ Feature flags activate only for the boolean value `true`; missing, null, and str
 
 | Field | Entity | Behavior |
 | --- | --- | --- |
+| `IsHide` | Item | Hide the item from menus, search, recommendations and resolved order selections when true. |
+| `Enable` | Item | Keep unavailable items visible and disable adding when false. |
+| `Variants` | Item | Options with `Id`, `Title`, `Price`; use the selected option ID and price. |
 | `IsForTwo` | Item | Show the two-person badge. |
 | `IsDietary` | Item | Show the dietary badge and include the item in the dietary filter. |
 | `IsVegetarian` | Item | Show the vegetarian badge and include the item in the vegetarian filter. |
@@ -69,7 +72,21 @@ Category `DisplayType` values:
 - `NoImage`: no image.
 - `FirstItemImage`: large image for the first item; remaining items have no image.
 
+Hookah category `20` always uses one shared image (the first valid item image), followed by compact name/price/add rows at every viewport. Other categories retain their layouts. Category order follows the API; tea before milk drinks must be configured by the backend. Available cards omit the “قابل سفارش” label.
+
 The detail recommendation section requires both `SuggestDrink === true` on the selected item's category and items with `IsRecommendedDrink === true` in the same menu mode. The selected item itself is excluded. Empty sections are omitted entirely. Per-food drink ID associations are not implemented.
+
+## Product image delivery
+
+Images load directly from their API URLs. Builds neither fetch nor bundle product photos; no image processing dependency or backend change is required. Native lazy loading and async decoding remain enabled; priority images load eagerly.
+
+HTTPS production registers `menu-image-cache.js`. Only image URLs in the current menu snapshots are cached, with up to 64 photos. Each menu refresh syncs product IDs and URLs with the worker: when an item's URL changes, the old cached photo is removed unless another product still uses it. Other photos stay cached. URL query strings are part of the cache key. Original cross-origin photos can be cached without requiring CORS. Failed image loads evict their cached entry; storage restrictions fall back to normal network loading. API responses are never cached by this worker.
+
+Changing a photo URL in the API requires no frontend build. Replacing the content at the same URL requires the backend to change the URL or add a version query (for example `?v=2`). Browser cache begins after the worker takes control; no offline app shell is installed.
+
+```sh
+node scripts/verify-image-delivery.mjs
+```
 
 ## Project layout
 
@@ -95,6 +112,7 @@ Local agent rules and BMAD specs live in `agent.md`, `.ai/`, and `docs/` (gitign
 npm run lint
 npm run build
 node scripts/verify-menu-logic.mjs
+node scripts/verify-api-variants.mjs
 ```
 
 The logic check covers strict flags, badges, display types, filters, variants, featured-item deduplication, and search suggestions. It does not replace browser or live API testing.
@@ -102,3 +120,7 @@ The logic check covers strict flags, badges, display types, filters, variants, f
 ## 3.3.1
 
 Documents the API-backed menu, refreshed card/header/navigation design, search and dietary filters, conditional featured sections, and category-controlled detail drink recommendations. Synchronizes the package and lockfile versions.
+
+## 3.3.5
+
+Supports API product variants and hidden items, removes the available label, preserves compact hookah rows with one shared photo, and caches API image URLs in the browser with selective invalidation. Product photos are not bundled in the build.

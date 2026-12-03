@@ -113,7 +113,7 @@ const VariantSelectionSheet = ({
             const quantity = variant.enabled
               ? (quantities[variant.key] ?? 0)
               : 0;
-            const optionTitle = `${variant.label} (${variant.description})`;
+            const optionTitle = [variant.label, variant.description].filter(Boolean).join(" - ");
 
             return (
               <div

@@ -147,7 +147,7 @@ const FoodModal: FC<FoodModalProps> = ({
 
             {food.variant ? (
               <p className="mt-1 font-semibold text-[#7a394a]">
-                {food.variant.label} - {food.variant.description}
+                {[food.variant.label, food.variant.description].filter(Boolean).join(" - ")}
               </p>
             ) : null}
 

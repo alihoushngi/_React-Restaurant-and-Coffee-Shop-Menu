@@ -122,7 +122,7 @@ export const mapMenuItemToFood = (
   const shortDescription = cleanDisplayText(item.Summary, "");
   const flags = readItemFeatureFlags(item);
 
-  return {
+  const food: Food = {
     id: item.Id,
     sourceItemId: item.Id,
     orderKey: orderKey ?? createOrderKey(menuMode, item.Id),
@@ -147,6 +147,57 @@ export const mapMenuItemToFood = (
       [name, shortDescription].filter(Boolean).join(" "),
     ),
   };
+
+  const seen = new Set<number>();
+  const variants: FoodVariant[] = Array.isArray(item.Variants)
+    ? item.Variants.flatMap((variant) => {
+        if (
+          !variant || variant.IsHide === true ||
+          !Number.isSafeInteger(variant.Id) || variant.Id <= 0 ||
+          typeof variant.Title !== "string" || !variant.Title.trim() ||
+          typeof variant.Price !== "number" || !Number.isFinite(variant.Price) ||
+          variant.Price < 0 || seen.has(variant.Id)
+        ) return [];
+        seen.add(variant.Id);
+        const label = cleanDisplayText(variant.Title, "");
+        return [{
+          ...flags,
+          key: String(variant.Id),
+          label,
+          description: "",
+          categoryId: item.CategoryId,
+          itemId: variant.Id,
+          title: name,
+          orderKey: createOrderKey(menuMode, variant.Id),
+          price: variant.Price,
+          enabled: enabled && (variant.Enable === undefined || variant.Enable === true),
+          image: food.image,
+          hasRealImage,
+          shortDescription,
+          summary: food.summary,
+          rank: food.rank,
+          searchText: normalizePersianText(`${name} ${label} ${shortDescription}`),
+        }];
+      })
+    : [];
+  if (Array.isArray(item.Variants) && item.Variants.length > 0) {
+    food.variants = variants;
+    food.price = variants.length ? Math.min(...variants.map((variant) => variant.price ?? Infinity)) : null;
+    food.enabled = variants.some((variant) => variant.enabled);
+    food.favoriteEnabled = food.enabled;
+    food.searchText = variants.map((variant) => variant.searchText).join(" ");
+  }
+  return food;
+};
+
+export const getVisibleMenuItems = (items: MenuItem[]): MenuItem[] => {
+  const hiddenIds = new Set(items.filter((item) => item.IsHide === true).map((item) => item.Id));
+  return items.filter((item) => item.IsHide !== true).map((item) => ({
+    ...item,
+    Variants: Array.isArray(item.Variants)
+      ? item.Variants.map((variant) => variant && hiddenIds.has(variant.Id) ? { ...variant, IsHide: true } : variant)
+      : item.Variants,
+  }));
 };
 
 const createVariantPairingKey = (
@@ -284,7 +335,7 @@ export const buildMenuTree = (
     childrenByParent.set(category.ParentId, children);
   }
 
-  for (const item of items) {
+  for (const item of getVisibleMenuItems(items)) {
     if (!item || typeof item.CategoryId !== "number") continue;
     const categoryItems = itemsByCategory.get(item.CategoryId) ?? [];
     categoryItems.push(item);

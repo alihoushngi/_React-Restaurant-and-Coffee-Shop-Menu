@@ -126,8 +126,8 @@ try {
 
   const available = renderCard({ enabled: true });
   assert.ok(
-    available.includes("قابل سفارش"),
-    "available card keeps قابل سفارش label",
+    !available.includes("قابل سفارش"),
+    "available card omits قابل سفارش label",
   );
   assert.ok(
     !available.includes("فعلاً موجود نیست"),
@@ -164,8 +164,8 @@ try {
     }),
   );
   assert.ok(
-    indicatorAvailable.includes("bg-[#10b981]"),
-    "available availability dot is green",
+    indicatorAvailable === "",
+    "available indicator is omitted",
   );
 
   console.log(

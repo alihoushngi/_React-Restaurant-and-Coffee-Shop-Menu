@@ -14,6 +14,8 @@ const AvailabilityIndicator: FC<AvailabilityIndicatorProps> = ({
 }) => {
   const isActive = enabled && isAvailabilityActive(availability);
 
+  if (isActive) return null;
+
   return (
     <div
       className={clsx(
