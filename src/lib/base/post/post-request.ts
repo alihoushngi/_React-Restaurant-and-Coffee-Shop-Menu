@@ -5,5 +5,5 @@ import type { IPostRequestOption } from "./post-request-interface";
 export default async function postRequest<T, D>(
   options: IPostRequestOption<D>,
 ): Promise<IResponse<T>> {
-  return sendRequest<T>({ method: "POST", ...options });
+  return sendRequest<T, D>({ method: "POST", ...options });
 }

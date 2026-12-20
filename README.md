@@ -4,7 +4,7 @@ Persian RTL cafe and restaurant menu built with React 19, TypeScript, Vite 8, an
 
 ## Getting started
 
-Use Node.js 22.18+ (also required for the menu logic check).
+Use Node.js 22.18.0 (also required for the menu logic check).
 
 ```sh
 npm ci
