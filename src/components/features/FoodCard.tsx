@@ -39,8 +39,6 @@ const FoodCard: FC<FoodCardProps> = ({
   const hasVariants = (food.variants?.length ?? 0) > 0;
   const showImage = imageLayout !== "none";
   const isSmallLeft = imageLayout === "small-left";
-  const optionLabels =
-    food.variants?.map((variant) => variant.label).filter(Boolean) ?? [];
 
   const handleAddClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
@@ -101,6 +99,11 @@ const FoodCard: FC<FoodCardProps> = ({
             aria-label={`مشاهده جزئیات ${food.name}`}
           >
             {food.name}
+            {Number(food.categoryId) === 20 && food.shortDescription.trim() && (
+              <span className="mt-1 block text-xs leading-5 font-normal text-zinc-500">
+                {food.shortDescription}
+              </span>
+            )}
           </button>
         </h3>
         {orderRow}
@@ -227,11 +230,6 @@ const FoodCard: FC<FoodCardProps> = ({
       >
         {food.shortDescription}
       </p>
-      {optionLabels.length > 0 ? (
-        <p className="mt-0.5 text-[10px] text-[#71717a]">
-          {optionLabels.join(" / ")}
-        </p>
-      ) : null}
     </div>
   );
 

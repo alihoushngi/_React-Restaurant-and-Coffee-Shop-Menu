@@ -91,13 +91,12 @@ const ProductOrderRow = ({
   if (appearance === "details") {
     return (
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex min-w-0 items-center justify-between gap-3">
-          <AvailabilityIndicator
-            enabled={enabled}
-            availability={availability}
-          />
-          <div className="shrink-0">{price}</div>
-        </div>
+        {(!hasVariants || !isAvailable) && (
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <AvailabilityIndicator enabled={enabled} availability={availability} />
+            {!hasVariants && <div className="shrink-0">{price}</div>}
+          </div>
+        )}
         <div className="flex min-w-0 items-center gap-3">
           {!isAvailable ? (
             unavailableButton
@@ -170,14 +169,14 @@ const ProductOrderRow = ({
 
   return (
     <div className="flex min-w-0 items-center justify-between gap-x-2">
-      {!compact ? (
+      {!compact && !hasVariants ? (
         <div className="min-w-0 flex-1">
           <AvailabilityIndicator enabled={enabled} availability={availability} />
         </div>
       ) : null}
 
-      <div className="flex shrink-0 items-center justify-end gap-x-2">
-        <div className="shrink-0">{price}</div>
+      <div className={clsx("flex items-center justify-end gap-x-2", hasVariants ? "w-full" : "shrink-0")}>
+        <div className={hasVariants ? "min-w-0 flex-1" : "shrink-0"}>{price}</div>
 
         {!isAvailable && !showQuantitySelector ? (
           unavailableButton

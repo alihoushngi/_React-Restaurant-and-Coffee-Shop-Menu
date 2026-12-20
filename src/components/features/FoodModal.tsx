@@ -178,7 +178,7 @@ const FoodModal: FC<FoodModalProps> = ({
                           : "border-zinc-100 bg-zinc-50 opacity-60",
                       )}
                     >
-                      <span className="min-w-0 flex-1 font-medium text-[#242424]">
+                      <span className="min-w-0 font-medium text-[#242424]">
                         {variant.label}
                         {variant.description ? ` · ${variant.description}` : ""}
                       </span>

@@ -40,11 +40,13 @@ try {
   assert.equal(invalid.enabled, false);
   assert.equal(utils.expandFoodVariants(invalid).length, 0);
   const food = utils.mapMenuItemToFood(base, options);
-  const photo = { ...food, id: 2, orderKey: 'photo', name: 'دومی', image: 'https://example.com/hookah.jpg', hasRealImage: true };
+  const photo = { ...food, shortDescription: '', id: 2, orderKey: 'photo', name: 'دومی', image: 'https://example.com/hookah.jpg', hasRealImage: true };
   const handlers = { onAddToOrder() {}, onRemoveFromOrder() {}, onOpen() {} };
   const html = renderToStaticMarkup(React.createElement(Section, { category: { ...category, DisplayType: 'LargeImage' }, foods: [food, photo], subcategories: [], index: 0, sectionRef() {}, scrollMarginTop: 0, dietaryFilter: 'all', getQuantity: () => 0, ...handlers }));
   assert.equal((html.match(/<img /g) ?? []).length, 1);
   assert.ok(html.includes('https://example.com/hookah.jpg'));
+  assert.match(html, /نودل<span[^>]*>سبزیجات<\/span>/);
+  assert.ok(html.includes('دومی</button>'));
   assert.equal((html.match(/<article/g) ?? []).length, 2);
   assert.ok(!html.includes('قابل سفارش'));
   const card = (enabled) => renderToStaticMarkup(React.createElement(Card, { food: { ...photo, enabled }, quantity: 0, ...handlers }));

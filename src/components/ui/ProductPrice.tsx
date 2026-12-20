@@ -1,5 +1,5 @@
 import type { Food } from "../../types/menu";
-import { formatPrice } from "../../lib/menu/utils";
+import { formatMenuPrice, formatPrice } from "../../lib/menu/utils";
 
 interface ProductPriceProps {
   food: Food;
@@ -7,7 +7,23 @@ interface ProductPriceProps {
 }
 
 const ProductPrice = ({ food, appearance }: ProductPriceProps) => {
-  const hasVariants = Boolean(food.variants?.length);
+  if (food.variants?.length) {
+    return (
+      <span className="grid w-full gap-1" data-product-price>
+        {food.variants.map(({ key, label, description, price, enabled }) => (
+          <span key={key} className="flex items-baseline gap-2 leading-6">
+            <span className="min-w-0 text-xs font-medium text-zinc-600 [overflow-wrap:anywhere]">
+              {label}{description && ` (${description})`}
+              {!enabled && " (ناموجود)"}
+            </span>
+            <span className="whitespace-nowrap text-sm font-bold text-[#151515]">
+              {formatMenuPrice(price)}
+            </span>
+          </span>
+        ))}
+      </span>
+    );
+  }
   const price =
     typeof food.price === "number" && Number.isFinite(food.price)
       ? food.price
@@ -31,9 +47,6 @@ const ProductPrice = ({ food, appearance }: ProductPriceProps) => {
       className={`inline-flex items-baseline whitespace-nowrap font-bold text-[#151515] ${sizeClass}`}
       data-product-price
     >
-      {hasVariants ? (
-        <span className="ml-1 text-[10px] font-normal text-[#71717a]">از</span>
-      ) : null}
       {formatPrice(price)}
       <small className="mr-1 text-xs font-normal">تومان</small>
     </span>

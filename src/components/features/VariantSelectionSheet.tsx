@@ -127,8 +127,8 @@ const VariantSelectionSheet = ({
                 }`}
                 aria-disabled={!variant.enabled}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-2">
+                  <div className="min-w-0">
                     <h3 className="text-[13px] font-bold leading-6 text-[#242424]">
                       {optionTitle}
                     </h3>
@@ -147,14 +147,7 @@ const VariantSelectionSheet = ({
                     <span>ناموجود</span>
                   </div>
                 ) : (
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-1.5 text-[11px] text-[#8a8a8a]">
-                      <span
-                        className="inline-flex h-[9px] w-[9px] shrink-0 rounded-full bg-[#10b981]"
-                        aria-hidden="true"
-                      />
-                      قابل سفارش
-                    </span>
+                  <div className="mt-3 flex justify-end">
                     <div
                       dir="ltr"
                       role="group"

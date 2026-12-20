@@ -101,8 +101,8 @@ try {
     "available card uses reference radius and border",
   );
   assert.ok(
-    largeCard.includes("قابل سفارش") && largeCard.includes("افزودن"),
-    "available card shows availability and green add label",
+    !largeCard.includes("قابل سفارش") && largeCard.includes("افزودن"),
+    "available card shows add without redundant availability",
   );
   assert.ok(
     largeCard.includes("گیاهی") && largeCard.includes("دونفره"),
@@ -131,7 +131,7 @@ try {
       (variantCard.includes("جونیور") && variantCard.includes("بزرگ")),
     "variant card lists real option labels",
   );
-  assert.ok(variantCard.includes("از"), "variant card price uses از prefix");
+
 
   const qtyCard = renderToStaticMarkup(
     React.createElement(FoodCard, {
@@ -183,7 +183,7 @@ try {
     "detail backdrop matches reference tint/blur",
   );
   assert.ok(
-    detail.includes("افزودن") && detail.includes("قابل سفارش"),
+    detail.includes("افزودن") && !detail.includes("قابل سفارش"),
     "detail footer keeps price/availability/add controls",
   );
   assert.ok(
@@ -240,6 +240,20 @@ try {
     !variantDetail.includes("گزینه ساختگی"),
     "detail does not invent option copy",
   );
+
+  const { default: VariantSelectionSheet } = await server.ssrLoadModule(
+    "/src/components/features/VariantSelectionSheet.tsx",
+  );
+  const selection = renderToStaticMarkup(
+    React.createElement(VariantSelectionSheet, {
+      food: variantFood, onClose: noop, onConfirm: noop,
+    }),
+  );
+  for (const html of [variantCard, variantDetail, selection]) {
+    assert.ok(!html.includes("قابل سفارش"));
+    assert.match(html, /جونیور.*۲۳ سانت.*۹۸۰ تومان/);
+    assert.match(html, /بزرگ.*۳۰ سانت.*۱٬۲۸۰ تومان/);
+  }
 
   const detailsRow = renderToStaticMarkup(
     React.createElement(ProductOrderRow, {
