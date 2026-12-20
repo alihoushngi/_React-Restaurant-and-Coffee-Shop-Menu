@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useRef } from "react";
+import { version } from "../../../package.json";
 import {
   HiArrowTopRightOnSquare,
   HiCamera,
@@ -169,6 +170,9 @@ const InformationSheet = ({ onClose }: InformationSheetProps) => {
               </a>
             </div>
           </section>
+          <p className="text-center text-xs text-zinc-600">
+            نسخهٔ اپ <bdi dir="ltr">{version}</bdi>
+          </p>
         </div>
       </motion.div>
     </motion.div>
